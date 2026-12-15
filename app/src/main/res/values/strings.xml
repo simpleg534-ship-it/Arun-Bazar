@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Arun Bazaar</string>
+    <string name="firestore_database_id" translatable="false">(default)</string>
+    <string name="default_notification_channel_id" translatable="false">arun_bazaar_order_alerts_v1</string>
+    <string name="default_notification_channel_name">Order &amp; Delivery Alerts</string>
+    <string name="default_notification_channel_description">Real-time notifications for new orders and delivery assignments</string>
+    <string name="press_again_to_exit">Press again to exit</string>
+    <string name="copy_shop_id">Copy ID</string>
+    <string name="share_shop_id">Share ID</string>
+    <string name="shop_id_copied_toast">Shop ID copied successfully</string>
+    <string name="clear_saved_login">Clear Saved Login</string>
+</resources>

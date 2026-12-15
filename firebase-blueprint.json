@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user profile with server-enforced role and account status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["CUSTOMER", "SHOP_OWNER", "DELIVERY_PARTNER", "ADMIN"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "address": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "fcmToken": { "type": "string" },
+        "fcmTokens": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "fullName", "phone", "role", "accountStatus", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Server-managed administrator registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Merchant store record requiring admin approval before publishing products.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "description": "Backend-generated unique ID e.g. ABZ-SHOP-10001; empty until verified" },
+        "ownerId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopAddress": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "phone": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_APPROVAL", "VERIFIED", "REJECTED"] },
+        "rejectionReason": { "type": "string" },
+        "shopStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "manuallyClosed": { "type": "boolean" },
+        "openingTime": { "type": "string" },
+        "closingTime": { "type": "string" },
+        "workingDays": { "type": "array" },
+        "weeklyHoliday": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerId", "shopName", "shopAddress", "phone", "category", "verificationStatus", "shopStatus", "manuallyClosed", "openingTime", "closingTime", "workingDays", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace product hosted with Cloudinary image URLs and backend moderation status.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "shopDocId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopVerified": { "type": "boolean" },
+        "shopActive": { "type": "boolean" },
+        "ownerId": { "type": "string" },
+        "productName": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "price": { "type": "number" },
+        "discount": { "type": "number" },
+        "stock": { "type": "integer" },
+        "imageUrls": { "type": "array" },
+        "moderationStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "productStatus": { "type": "string", "enum": ["ACTIVE", "DISABLED", "DELETED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "shopDocId", "shopId", "shopName", "shopVerified", "shopActive", "ownerId", "productName", "description", "category", "price", "discount", "stock", "imageUrls", "moderationStatus", "productStatus", "createdAt", "updatedAt"]
+    },
+    "DeliveryPartner": {
+      "title": "DeliveryPartner",
+      "description": "Delivery partner associated with a mandatory Shop ID (e.g. ABZ-SHOP-10001), managed by Admin.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "linkedShopId": { "type": "string", "description": "Mandatory Shop Owner Unique ID (e.g. ABZ-SHOP-10001)" },
+        "linkedShopDocId": { "type": "string" },
+        "linkedShopName": { "type": "string" },
+        "shopOwnerId": { "type": "string" },
+        "vehicleType": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_APPROVAL", "VERIFIED", "REJECTED"] },
+        "rejectionReason": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerId", "fullName", "phone", "address", "linkedShopId", "vehicleType", "verificationStatus", "accountStatus", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order routed to a shop and optional assigned delivery partner.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "shopDocId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopOwnerId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "deliveryPartnerId": { "type": "string" },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "deliveryAddress": { "type": "string" },
+        "orderStatus": { "type": "string", "enum": ["PLACED", "CONFIRMED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "customerName", "customerPhone", "shopDocId", "shopId", "shopOwnerId", "shopName", "deliveryPartnerId", "items", "totalAmount", "deliveryAddress", "orderStatus", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped in-app notification.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "type": { "type": "string" },
+        "orderId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "title", "message", "read", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Admin-managed marketplace product and shop category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "categoryStatus": { "type": "string", "enum": ["ACTIVE", "DISABLED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "categoryName", "categoryStatus", "createdAt"]
+    },
+    "SecuritySettings": {
+      "title": "SecuritySettings",
+      "description": "Server-side and owner-configured security parameters such as the admin registration verificationCode.",
+      "type": "object",
+      "properties": {
+        "verificationCode": { "type": "string", "description": "Admin authorization code verified server-side by registerAdmin Cloud Function and Firestore rules" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["verificationCode"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Firebase Console-managed toggle controlling Admin Registration UI visibility and backend enforcement.",
+      "type": "object",
+      "properties": {
+        "adminRegistrationEnabled": {
+          "type": "boolean",
+          "description": "When true, Admin Registration is visible in the UI and permitted by backend rules/functions; when false, Admin Registration is hidden and blocked."
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminRegistrationEnabled"]
+    },
+    "AdminPortalSettings": {
+      "title": "AdminPortalSettings",
+      "description": "Firebase Console-managed toggle controlling Admin Portal visibility on Welcome and portal selection screens.",
+      "type": "object",
+      "properties": {
+        "adminPortalEnabled": {
+          "type": "boolean",
+          "description": "When true, Admin Portal is shown on the four-portal Welcome Screen; when false, only the Admin Portal entry is hidden."
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminPortalEnabled"]
+    },
+    "AdminVerification": {
+      "title": "AdminVerification",
+      "description": "Write-only server-verified challenge document used during first-admin bootstrap when Cloud Functions are unavailable.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "code", "createdAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "User-saved wishlist preference linking a customer account to a marketplace product.",
+      "type": "object",
+      "properties": {
+        "wishlistId": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "productName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["wishlistId", "userId", "productId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts and role/status records."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Server-only admin allowlist."
+    },
+    "/shops/{shopDocId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Shop registrations, approval statuses, unique shop IDs, and timings."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Marketplace products with Cloudinary URLs and moderation state."
+    },
+    "/deliveryPartners/{partnerId}": {
+      "schema": { "$ref": "#/entities/DeliveryPartner" },
+      "description": "Delivery partner profiles linked to verified shops."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders visible to customer, shop owner, assigned partner, and admin."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product and shop categories managed by admins."
+    },
+    "/settings/security": {
+      "schema": { "$ref": "#/entities/SecuritySettings" },
+      "description": "Owner/admin-only security settings document verified exclusively server-side."
+    },
+    "/appConfig/adminSettings": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Remote admin registration visibility and enforcement config managed via Firebase Console."
+    },
+    "/appConfigPortal/adminSettings": {
+      "schema": { "$ref": "#/entities/AdminPortalSettings" },
+      "description": "Independent Admin Portal and Admin Registration visibility and enforcement config managed via Firebase Console."
+    },
+    "/adminVerification/{uid}": {
+      "schema": { "$ref": "#/entities/AdminVerification" },
+      "description": "Write-only admin authorization challenge verified server-side against settings/security."
+    },
+    "/wishlists/{wishlistId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Per-user saved product preferences (wishlist)."
+    }
+  }
+}
